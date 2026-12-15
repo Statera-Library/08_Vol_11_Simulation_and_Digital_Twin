@@ -5,258 +5,109 @@
 - [Statera Library Portal](https://statera-library.github.io/)
 <!-- PAI-SG-LINKS:END -->
 
-# Statera Working Group — Physical AI Knowledge Initiative
+# Simulation and Digital Twin
 
 > **Repository Status: Manuscript Upload in Progress**  
 > The manuscript and technical materials for this repository are currently being prepared and uploaded. Please check back for updates.
 
+## About This Volume
+
+**Simulation and Digital Twin** addresses the engineering challenge of evaluating physical robots and learning-enabled autonomy before every design or software change can be tested on a real machine. A robotics simulator is not merely a visual animation: it models geometry, inertia, actuation, contact, sensors, environmental conditions, control interfaces, and the timing of the software that connects them. A digital twin goes further by associating this virtual representation with identifiable physical assets and operational evidence. This volume organizes the subject into twelve chapters, moving from simulation foundations and numerical physics through standardized robot descriptions, sensor and scene modeling, Isaac Sim, Gazebo, synchronized digital twins, synthetic datasets, Sim2Real transfer, massive parallel experimentation, and integrated case studies. Across these topics, the engineering objective is to make virtual experiments reproducible, measurable, and relevant to physical deployment while explicitly recognizing the limits of simulated evidence.
+
+**Chapter 01 — Simulation Fundamentals** establishes simulation as a lifecycle instrument for concept selection, robot engineering, software integration, algorithm evaluation, and operational verification. Physical prototypes are expensive, time-consuming, and sometimes hazardous to operate, particularly before mechanisms and safety functions are mature. A virtual model allows teams to examine robot dimensions, turning behavior, manipulator reach, payload effects, environmental constraints, and sensor placement while changes remain comparatively inexpensive. As development advances, simplified models can be refined with measured mass properties, actuator characteristics, contact conditions, and calibrated sensor behavior. The chapter connects simulation to software-in-the-loop testing and the transition toward real-hardware validation, emphasizing requirements, test scenario definitions, pass/fail criteria, and regression repeatability. A simulator's usefulness should be judged by its ability to reveal relevant failures and support engineering decisions, not merely by rendering quality.
+
+**Chapter 02 — Physics Engines** examines the numerical mechanisms that approximate rigid-body dynamics, collision detection, constraint solving, joint motion, contact forces, and friction. The manuscript introduces the landscape of Bullet, ODE, MuJoCo, and PhysX, allowing engineers to understand why apparently identical robot models may behave differently across engines. Solver choice, integration step, collision geometry, restitution, damping, friction parameters, and iteration budgets affect both computational efficiency and physical plausibility. For wheeled robots, tire-ground interaction and rolling resistance influence trajectory accuracy; for manipulators, stable contacts and grasp mechanics shape task results; for legged robots, discontinuous foot-ground contact can dominate controller performance. The chapter frames engine comparison as a workload-dependent engineering decision, balancing numerical accuracy, stability, performance, available APIs, and reproducibility. Selection of a well-known engine does not eliminate the need to identify and calibrate uncertain physical parameters.
+
+**Chapter 03 — Robot Modeling: URDF and MJCF** describes the structural representations that connect engineering geometry with simulation, planning, kinematics, and control. URDF defines a robot as links and joints with coordinate frames, visual geometry, collision geometry, inertial data, and associated properties, providing a common description throughout ROS-oriented workflows. The chapter also covers MJCF as a model representation used in MuJoCo environments, where articulated dynamics and physical simulation settings can be expressed directly. Accurate modeling requires consistent axis conventions, joint limits, inertial tensors, mass distribution, link origins, gear relationships, and actuator interfaces. A highly detailed visual mesh does not necessarily make a good collision model; simplified collision shapes can improve solver stability and throughput. Engineers must also account for the differences among importers and simulators so that conversions do not silently alter dynamics, attachments, or joint behavior.
+
+**Chapter 04 — Sensor Simulation** focuses on reproducing measurements rather than giving algorithms access to perfect simulator state. Real cameras, LiDARs, depth sensors, inertial units, and other sensors have finite resolution, sampling periods, latency, calibration uncertainty, limited fields of view, noise, bias, and failure modes. This chapter establishes sensor fidelity as an engineering property that depends on the intended test: a geometry-only LiDAR may be sufficient for initial path planning but inadequate for evaluating reflective surfaces or degraded localization. Sensor errors may be stochastic, systematic, environment-dependent, or time-varying, and their effects become especially important when data from several modalities must be synchronized. Camera exposure, motion blur, optical properties, measurement dropouts, IMU bias drift, range-dependent uncertainty, and timestamp inconsistencies can all affect closed-loop algorithms. Calibration against physical measurements and clear documentation of simulation assumptions are essential to meaningful comparisons.
+
+**Chapter 05 — Environment Modeling** covers the creation of indoor, outdoor, and aerial worlds in which simulated robots can perceive, navigate, manipulate, and interact. Environmental geometry must represent operationally relevant constraints: warehouse shelving, corridors, charging docks, doors, road edges, slopes, terrain, obstacles, buildings, vegetation, and moving agents. Physical materials, illumination, textures, semantic categories, collision boundaries, and surface properties can materially change the outputs of both sensors and motion models. For indoor AMRs, aisle widths and localization landmarks influence navigation; for outdoor platforms, grade, roughness, and traction affect traversability; for UAVs, three-dimensional obstacles and environmental conditions impose other challenges. The chapter emphasizes scene organization and reusable assets so that scenarios can be varied systematically without losing traceability. A convincing visual scene is insufficient when collision geometry, material properties, or dynamic-agent behavior differ from the target operating environment.
+
+**Chapter 06 — Isaac Sim and Omniverse** introduces the NVIDIA simulation ecosystem as a combination of extensible 3D scene infrastructure and robotics-specific capabilities. The manuscript identifies Universal Scene Description (USD) as a foundation for assembling reusable scenes, assets, robot structures, transforms, materials, and environmental variations. Isaac Sim builds on that scene representation with articulated robots, physical interaction, simulated sensors, ROS 2 interfaces, and workflows for testing robotic software. The chapter links scene construction, physics execution, robotics integration, and synthetic-data generation rather than presenting them as unrelated tools. For engineering teams, an important task is to ensure that imported robot models, actuator limits, sensor poses, timestamps, and control interfaces agree with real hardware assumptions. Platform capability also depends on the available graphics and compute infrastructure, simulator release, extension compatibility, and reproducible environment configuration. Results obtained in Isaac Sim remain simulation evidence until corroborated on the relevant physical platform.
+
+**Chapter 07 — Gazebo and Open-Source Simulation** compares the legacy Classic Gazebo architecture with modern Gazebo Sim and examines open simulation workflows in the ROS 2 ecosystem. The original material emphasizes that the newer simulator is more than a rebranded user interface: it uses modular simulation systems, clearer separation of server and graphical client, and updated integration interfaces. The chapter addresses world and model descriptions, plugin and system extension concepts, physics, sensors, message transport, ROS 2 communication bridges, and headless execution. Such capabilities allow developers to run navigation, perception, and control tests in automated pipelines while preserving interfaces similar to those of a deployed robot. Migration from Classic Gazebo requires attention to model formats, plugins, transport components, launch procedures, and supported distributions. Open-source simulators offer substantial extensibility, but accurate behavior still depends on validated robot and environment parameters and a disciplined test configuration.
+
+**Chapter 08 — Digital Twin Architecture** distinguishes a live digital representation of a physical system from an ordinary standalone simulation or static CAD model. The manuscript begins with a maturity progression from descriptive asset information to synchronized operational state, predictive analysis, and more advanced decision support. A robot twin may combine geometry, serial identifiers, calibration values, software configurations, mission context, sensor telemetry, localization, actuator state, diagnostics, and maintenance history. A practical architecture requires explicit mapping between physical assets and their virtual counterparts, trustworthy timestamps, semantic identifiers, data quality rules, and update procedures. Predictive simulations can investigate degradation or future states, but they must expose confidence and model assumptions rather than treating estimates as measured facts. The digital twin can aid fleet operations, maintenance, validation, and scenario reconstruction only when data provenance and synchronization are managed throughout the asset lifecycle.
+
+**Chapter 09 — Synthetic Data Generation** explains how simulated scenes and robot interactions can produce repeatable datasets for perception, navigation, manipulation, and embodied learning. Unlike conventional image rendering, robotics datasets may require aligned RGB images, depth, semantic or instance segmentation, point clouds, robot joint states, contacts, actions, trajectories, and task outcomes. The simulator can produce ground-truth labels automatically, which reduces selected manual annotation burdens and enables controlled generation of rare or hazardous scenarios. Effective datasets must nevertheless reflect task-relevant distributions rather than maximizing sample count alone. Lighting, object placement, material properties, terrain, camera configuration, distractors, robot behavior, and failure cases can be varied systematically, with metadata retained for reproducibility. Data versioning, label schemas, scenario provenance, training/validation separation, and comparison with real measurements are essential safeguards against synthetic datasets that appear extensive yet fail to represent real operations.
+
+**Chapter 10 — Sim2Real Transfer** addresses the gap between numerical approximation and physical operation. The manuscript identifies dynamics, sensing, appearance, and delay as major sources of mismatch, including errors in mass, inertia, friction, actuator behavior, contact, illumination, measurement noise, communication latency, and sampling. Small parameter differences can produce large closed-loop effects during locomotion, grasping, fast mobile motion, or repeated control actions. The chapter introduces methods such as domain randomization, system identification, actuator modeling, Real2Sim calibration, and structured transfer evaluation. Domain randomization can improve robustness to modeled uncertainty, while system identification reduces uncertainty through observations from actual hardware; neither can prove safety for every unmodeled condition. A credible transfer workflow records simulator versions, parameter distributions, source policies, target hardware, performance metrics, intervention limits, and failure cases. Physical testing should progressively expand the operational envelope after controlled baseline validation.
+
+**Chapter 11 — Massive-Scale Parallel Simulation** explores how many virtual environments can be executed concurrently to produce robotic experience, evaluation results, and training data at a rate unavailable from one physical machine. The manuscript emphasizes reinforcement learning, where millions of transitions may be required, but the same infrastructure can support perception regression testing, synthetic data, domain randomization, contact studies, and robustness evaluation. Vectorized environments represent joint states, poses, actions, rewards, and termination conditions as batches suitable for GPU or other parallel processing. Parallelism introduces tradeoffs involving physics fidelity, memory footprint, simulation-step stability, data transfer, workload scheduling, and the cost of rendering. Very large numbers of environments do not automatically provide statistically independent evidence or representative real-world coverage. Scenario diversity, deterministic seeds where applicable, explicit experimental metrics, and carefully selected physical validation remain necessary for trustworthy conclusions.
+
+**Chapter 12 — Simulation Case Studies** integrates the previous methods in representative robotics workflows. The manuscript begins with indoor AMR Navigation2 validation using Gazebo Sim, in which a modeled robot traverses a warehouse-like environment with corridors, shelving, docking locations, and obstacles. ROS 2 interfaces carry simulated odometry, LiDAR and inertial observations, velocity commands, and navigation state, allowing localization, planning, obstacle avoidance, and motion execution to be evaluated together. Robot frames such as map, odom, base_link, and sensor frames must be configured consistently, and simulator ground truth should be kept separate from the sensor-based estimates under test. Case studies also illustrate how model fidelity, test scenario coverage, regression automation, and physical measurements can be linked across different robotic platforms. An illustrative case provides a methodology, not a claim that an actual deployed system has passed independent qualification.
+
+The central engineering thread across this volume is **measurable correspondence between virtual and physical systems**. Model fidelity should increase only where an engineering question requires it, because unnecessary detail can obscure assumptions and reduce simulation throughput without improving decisions. Robot descriptions, sensor specifications, calibration references, software interfaces, scene parameters, controller settings, and dataset metadata must be versioned together to maintain experiment reproducibility. The same approach supports software-in-the-loop testing, integrated ROS 2 simulations, digital twin operation, and the eventual handoff to hardware-in-the-loop and field evaluation. Engineers should explicitly distinguish simulated ground truth, estimated robot state, measured physical performance, and expectations derived from a model.
+
+Within the **Statera Library** and **Physical AI Spider Grid (PAI-SG)**, simulation provides a structured connection among **Edge AI**, **On-Premise AI**, and **Cloud AI**. Edge systems run physical sensing, inference, and deterministic execution; On-Premise infrastructure can support high-fidelity simulation, GPU-intensive experimentation, digital-twin integration, and validation; Cloud infrastructure can support shared datasets, orchestration, knowledge exchange, and fleet-wide lifecycle analysis. These responsibilities are complementary, but local physical safety must not depend on a remote simulation or cloud response. The twelve manuscript chapters provide an educational and engineering foundation for this architecture. They do not establish that any named simulator configuration, synthetic dataset, robot model, or transferred policy has achieved a certified safety level or verified production performance.
+
+---
+
+## Chapter Directory
+
+- [Chapter 01 — Simulation Fundamentals](Chapter_01_Simulation_Fundamentals/)
+- [Chapter 02 — Physics Engines](Chapter_02_Physics_Engines/)
+- [Chapter 03 — Robot Modeling: URDF and MJCF](Chapter_03_Robot_Modeling_URDF_MJCF/)
+- [Chapter 04 — Sensor Simulation](Chapter_04_Sensor_Simulation/)
+- [Chapter 05 — Environment Modeling](Chapter_05_Environment_Modeling/)
+- [Chapter 06 — Isaac Sim and Omniverse](Chapter_06_Isaac_Sim_and_Omniverse/)
+- [Chapter 07 — Gazebo and Open-Source Simulation](Chapter_07_Gazebo_and_Open_Source_Sim/)
+- [Chapter 08 — Digital Twin Architecture](Chapter_08_Digital_Twin_Architecture/)
+- [Chapter 09 — Synthetic Data Generation](Chapter_09_Synthetic_Data_Generation/)
+- [Chapter 10 — Sim2Real Transfer](Chapter_10_Sim2Real_Transfer/)
+- [Chapter 11 — Massive-Scale Parallel Simulation](Chapter_11_Massive_Scale_Parallel_Simulation/)
+- [Chapter 12 — Simulation Case Studies](Chapter_12_Simulation_Case_Studies/)
+
+---
+
+# Statera Working Group — Physical AI Knowledge Initiative
 
 ## About This Working Group
 
-The Statera Working Group is an open technical knowledge initiative dedicated to building a systematic body of knowledge around **Physical AI, autonomous robotics, embodied intelligence, robot software, AI infrastructure, and intelligent mobility systems**.
+The **Statera Working Group** is an open technical knowledge initiative focused on **Physical AI, autonomous robotics, embodied intelligence, robot software, AI infrastructure, and intelligent mobility systems**. It develops structured technical manuscripts and engineering references that bridge fundamental research, simulation, and practical implementation.
 
-The repositories maintained under this organization are primarily structured as technical manuscripts, reference architectures, engineering studies, and conceptual books intended to explore the technologies required for the next generation of Physical AI systems.
-
-This initiative is led by **Richard Minsoo Go, Head of AI at Hills Robotics**, with a particular focus on connecting artificial intelligence research with deployable physical systems.
-
-Our objective extends beyond conventional robotics. We are exploring architectures in which robots become intelligent physical agents connected through Edge AI, On-Premise AI, foundation models, world models, simulation environments, data infrastructure, fleet intelligence, and enterprise systems.
+The **Statera Library** organizes these materials into topic-specific repositories to make engineering knowledge accessible for education, reproducible experiments, and technical collaboration. The initiative is coordinated by **Richard Minsoo Go** and encourages interdisciplinary contributions from robotics developers, software architects, simulation specialists, and AI researchers.
 
 ---
 
-## Hills Robotics
-
-**Hills Robotics** is a robotics technology company based in the Pangyo technology ecosystem in South Korea.
-
-The company originated from autonomous indoor mobile robotics and has developed technologies for autonomous navigation, intelligent mobile robots, robot management systems, and multi-robot operation.
-
-Our current technology roadmap extends significantly beyond conventional indoor AMRs.
-
-We are developing **high-performance autonomous robotic platforms capable of operating in outdoor and complex real-world environments**, where perception, localization, planning, control, multi-sensor fusion, real-time AI inference, safety, and fleet intelligence must operate as an integrated system.
-
-Hills Robotics is a startup with a compact engineering organization. Rather than attempting to compete through manufacturing scale alone, our strategy is to build highly integrated Physical AI architectures capable of connecting robotics, artificial intelligence, data infrastructure, and real-world business operations.
-
-Official Website:
-
-https://hillslogis.com/
-
----
-
-## Physical AI Spider Grid (PASG)
+## Physical AI Spider Grid (PAI-SG)
 
 ![Physical AI Spider Grid](assets/Spider_Grid.png)
 
-The **Physical AI Spider Grid (PASG)** represents our architectural vision for connecting autonomous machines, Edge AI, On-Premise AI, Cloud AI, mobility platforms, and enterprise intelligence into a unified Physical AI ecosystem.
-
-The architecture is designed around three major intelligence layers.
-
-**Edge AI** provides real-time intelligence directly on autonomous machines. Perception, sensor fusion, localization, mapping, planning, control, safety, and real-time inference are executed as close as possible to the physical system.
-
-**On-Premise AI** provides collective intelligence across robots and operational environments. High-performance GPU computing, data lakes, digital twins, simulation, training, fleet orchestration, robot management systems, and enterprise integration can be consolidated into what we describe as an **Intelligence Cabinet**.
-
-**Cloud AI** extends the architecture toward foundation models, global learning, cross-domain knowledge, large-scale model development, and distributed intelligence.
-
-The objective is not merely to build another generation of mobile robots.
-
-We intend to push **Edge AI and On-Premise AI toward the practical frontier of contemporary artificial intelligence**, while maintaining the deterministic control, reliability, safety, latency, and operational constraints required by real physical systems.
-
-Physical AI becomes substantially more valuable when intelligence is connected to actual business problems. Therefore, PASG is designed to connect autonomous machines with operational workflows, enterprise systems, data infrastructure, fleet management, simulation, optimization, and business decision processes.
-
-The result is an architecture in which AI does not simply analyze the physical world. It can **perceive, understand, decide, coordinate, act, learn, and continuously improve within it.**
-
----
-
-## Beyond Conventional Mobile Robots
-
-The robotic systems currently under development at Hills Robotics should not be understood simply as conventional mobility robots.
-
-Our direction includes **high-performance autonomous outdoor robotic platforms** designed for demanding real-world missions and environments.
-
-These systems combine high-performance onboard computing, multi-modal sensing, autonomous navigation, real-time perception, localization, planning, safety systems, and Edge AI. At the infrastructure level, they can be connected to an Intelligence Cabinet providing On-Premise AI, GPU computing, fleet intelligence, data management, digital twins, simulation, training, and operational orchestration.
-
-This creates a distributed intelligence architecture spanning:
-
-**Physical Robot → Edge AI → Physical AI Spider Grid → Intelligence Cabinet / On-Premise AI → Cloud AI → Enterprise & Business Systems**
-
-Some next-generation outdoor autonomous platforms and related technologies are not yet presented on the current Hills Robotics public website.
-
-For information regarding these systems, please contact us directly.
+The **Physical AI Spider Grid (PAI-SG)** connects physical robotic systems with **Edge AI**, **On-Premise AI**, and **Cloud AI**. Edge AI supports local sensing, control, and physically deployed intelligence. On-Premise AI supports high-fidelity simulation, engineering validation, AI development, and collective computing. Cloud AI supports shared knowledge, large-scale collaboration, and lifecycle coordination. Simulation and digital twins provide a reusable bridge between virtual research and deployment into the physical world, while leaving safety-critical execution to appropriate local control systems.
 
 ---
 
 ## Global Collaboration
 
-Hills Robotics is currently participating in multiple projects in Korea and internationally.
-
-We are actively interested in building relationships with organizations that can complement our technology with **global sales networks, distribution channels, system integration capabilities, manufacturing ecosystems, AI infrastructure, robotics technologies, research capabilities, or strategic investment.**
-
-Several technology and business collaborations are already underway. Some partners, projects, system architectures, and commercial programs cannot be publicly disclosed because they are subject to confidentiality and business agreements.
-
-We believe that the emerging Physical AI ecosystem cannot be built by a single company.
-
-It requires a global network connecting robotics companies, AI researchers, semiconductor and computing companies, sensor manufacturers, software developers, universities, system integrators, industrial customers, investors, and global distribution partners.
-
-We have now begun our serious exploration of the **Physical AI frontier**, and we welcome connections with people and organizations who want to build this ecosystem together.
+The Statera Working Group welcomes robotics engineers, simulation developers, physical-AI researchers, educators, academic groups, and technical organizations interested in creating interoperable, measurable, and reproducible engineering foundations. Contributions should respect organizational confidentiality, intellectual property, and the boundaries between research demonstrations and validated products.
 
 ---
 
 ## Research, Contribution, and Donation
 
-The repositories of the Statera Working Group are intended to contribute to the broader technical discussion around Physical AI.
-
-Researchers, engineers, developers, companies, universities, and independent contributors interested in these subjects are welcome to connect with us.
-
-If you would like to collaborate on Physical AI or autonomous robotics, participate in research or technology development, discuss international business cooperation, propose technology or platform integration, contribute technical knowledge, or support this GitHub knowledge initiative through sponsorship or donation, please contact us.
+The materials in this repository support technical education, engineering research, and interdisciplinary knowledge exchange. Research contributions, technical partnerships, sponsorship, and donations supporting the broader initiative are welcome.
 
 ---
 
 ## Contact
 
 **Richard Minsoo Go**  
-Head of AI, Hills Robotics  
 Statera Working Group
 
 **Personal / Research Contact:**  
-gominsoo888@gmail.com
+[gominsoo888@gmail.com](mailto:gominsoo888@gmail.com)
 
-**Hills Robotics / Business Contact:**  
-minsoo.go@hillslogis.com
+**Professional / Business Contact (Hills Robotics):**  
+[minsoo.go@hillslogis.com](mailto:minsoo.go@hillslogis.com)
 
-**Hills Robotics:**  
-https://hillslogis.com/
-
-For inquiries regarding **next-generation outdoor autonomous robotic platforms, Physical AI Spider Grid, Intelligence Cabinet, Edge AI, or On-Premise AI architectures** that are not yet publicly presented on the company website, please contact us directly.
+**LinkedIn:**  
+[Richard Minsoo Go](https://www.linkedin.com/in/ACoAAE9zpOEBysVwMVitPiTSBZFTYakIHHJ9yEo)
 
 ---
 
-**Physical AI Spider Grid (PASG)**  
-*Connecting Physical Intelligence — From Edge to Collective Intelligence — For a Smarter Real World*
-
-**Many Robots · One Intelligence · A Smarter Tomorrow**
-
----
-
-# Statera Working Group — Physical AI 지식 프로젝트
-
-> **저장소 상태: 원고 업로드 진행 중**  
-> 현재 이 저장소의 원고 및 기술 자료를 준비하여 업로드하고 있습니다. 순차적으로 업데이트될 예정입니다.
-
-
-## 워킹 그룹 소개
-
-Statera Working Group은 **피지컬 AI(Physical AI), 자율주행 로보틱스(Autonomous Robotics), 체화 지능(Embodied Intelligence), 로봇 소프트웨어(Robot Software), AI 인프라(AI Infrastructure), 지능형 모빌리티(Intelligent Mobility)**에 관한 체계적인 기술 지식 체계를 구축하기 위한 오픈 기술 지식 프로젝트입니다.
-
-이 GitHub Organization의 저장소들은 차세대 Physical AI 시스템에 필요한 기술을 연구하고 정리하기 위한 기술 원고, 참조 아키텍처(Reference Architecture), 엔지니어링 연구 및 개념서 형태로 구성되고 있습니다.
-
-이 프로젝트는 **Hills Robotics의 Head of AI인 Richard Minsoo Go**가 주도하고 있으며, 인공지능 연구를 실제 물리 시스템에 적용 가능한 기술 구조로 연결하는 것을 중요한 목표로 하고 있습니다.
-
-우리가 연구하는 대상은 기존 로봇 기술에 한정되지 않습니다. 로봇이 엣지 AI(Edge AI), 온프레미스 AI(On-Premise AI), 파운데이션 모델(Foundation Model), 월드 모델(World Model), 시뮬레이션(Simulation), 데이터 인프라(Data Infrastructure), 플릿 인텔리전스(Fleet Intelligence), 기업 시스템(Enterprise System)과 연결된 지능형 물리 에이전트(Intelligent Physical Agent)로 발전하는 구조를 연구하고 있습니다.
-
----
-
-## Hills Robotics
-
-**Hills Robotics**는 대한민국 판교 기술 생태계를 기반으로 활동하는 로보틱스 기술 기업입니다.
-
-회사는 실내 자율주행 모바일 로봇(Autonomous Indoor Mobile Robot)을 기반으로 성장했으며, 자율주행(Autonomous Navigation), 지능형 이동 로봇(Intelligent Mobile Robot), 로봇 관리 시스템(Robot Management System), 다중 로봇 운영(Multi-Robot Operation) 기술을 개발해 왔습니다.
-
-현재 Hills Robotics의 기술 로드맵은 기존 실내 AMR의 범위를 크게 넘어가고 있습니다.
-
-우리는 실외 및 복잡한 실제 환경에서 운용할 수 있는 **고성능 자율주행 로봇 플랫폼(High-Performance Autonomous Robotic Platform)**을 개발하고 있습니다. 이러한 시스템에서는 인지(Perception), 위치추정(Localization), 경로계획(Planning), 제어(Control), 다중 센서 융합(Multi-Sensor Fusion), 실시간 AI 추론(Real-Time AI Inference), 안전(Safety), 플릿 인텔리전스(Fleet Intelligence)가 하나의 통합 시스템으로 동작해야 합니다.
-
-Hills Robotics는 소규모 엔지니어링 조직을 가진 스타트업입니다. 단순한 제조 규모의 경쟁보다는 로보틱스, 인공지능, 데이터 인프라와 실제 비즈니스 운영을 연결하는 고도화된 Physical AI 아키텍처 구축을 중요한 전략으로 추진하고 있습니다.
-
-회사 홈페이지:
-
-https://hillslogis.com/
-
----
-
-## Physical AI Spider Grid (PASG)
-
-![Physical AI Spider Grid](assets/Spider_Grid.png)
-
-**Physical AI Spider Grid(PASG)**는 자율주행 로봇, Edge AI, On-Premise AI, Cloud AI, 모빌리티 플랫폼과 기업 인텔리전스(Enterprise Intelligence)를 하나의 Physical AI 생태계로 연결하기 위한 우리의 아키텍처 비전입니다.
-
-Edge AI에서는 로봇에 직접 탑재된 컴퓨팅 시스템을 기반으로 인지, 센서 융합, 위치추정, 매핑, 경로계획, 제어, 안전 및 실시간 AI 추론을 수행합니다.
-
-On-Premise AI는 여러 로봇과 운영 환경을 연결하는 집단 지능(Collective Intelligence)을 담당합니다. 고성능 GPU 컴퓨팅, 데이터 레이크(Data Lake), 디지털 트윈(Digital Twin), 시뮬레이션, 학습(Training), 플릿 오케스트레이션(Fleet Orchestration), RMS 및 기업 시스템 연동 기능을 우리가 **Intelligence Cabinet**이라고 부르는 구조에 통합할 수 있습니다.
-
-Cloud AI는 이를 파운데이션 모델(Foundation Model), 글로벌 학습(Global Learning), 도메인 간 지식(Cross-Domain Knowledge), 대규모 모델 개발 및 분산 지능(Distributed Intelligence)의 영역으로 확장합니다.
-
-우리의 목표는 단순히 새로운 이동 로봇을 만드는 것이 아닙니다.
-
-우리는 실제 물리 시스템이 요구하는 결정론적 제어(Deterministic Control), 신뢰성(Reliability), 안전(Safety), 지연시간(Latency) 및 운영 제약을 충족하면서 **Edge AI와 On-Premise AI를 현대 인공지능 기술의 실용적 최전선까지 발전시키는 것**을 목표로 합니다.
-
-또한 Physical AI는 실제 비즈니스 문제와 연결될 때 더 큰 가치를 만들 수 있습니다. PASG는 자율 시스템을 운영 워크플로(Operational Workflow), 기업 시스템, 데이터 인프라, 플릿 관리, 시뮬레이션, 최적화 및 비즈니스 의사결정 과정과 연결하도록 설계되고 있습니다.
-
-궁극적으로 AI가 물리 세계를 단순히 분석하는 것을 넘어 **인지하고(Perceive), 이해하고(Understand), 판단하고(Decide), 협업하고(Coordinate), 행동하고(Act), 학습하며(Learn), 지속적으로 개선하는(Continuously Improve)** 구조를 만드는 것이 목표입니다.
-
----
-
-## 기존 모바일 로봇을 넘어
-
-현재 Hills Robotics가 개발하고 있는 로봇 시스템은 일반적인 이동형 로봇만으로 이해해서는 안 됩니다.
-
-우리의 개발 방향에는 실제 환경의 고난도 임무를 수행하기 위한 **고성능 실외 자율주행 로봇 플랫폼(High-Performance Outdoor Autonomous Robotic Platform)**이 포함되어 있습니다.
-
-이러한 시스템은 고성능 온보드 컴퓨팅(Onboard Computing), 다중 센서(Multi-Modal Sensing), 자율주행, 실시간 인지, 위치추정, 경로계획, 안전 시스템 및 Edge AI를 통합합니다. 인프라 계층에서는 Intelligence Cabinet을 통해 On-Premise AI, GPU 컴퓨팅, 플릿 인텔리전스, 데이터 관리, 디지털 트윈, 시뮬레이션, 학습 및 운영 오케스트레이션과 연결될 수 있습니다.
-
-전체 구조는 다음과 같은 분산 지능(Distributed Intelligence) 아키텍처로 발전합니다.
-
-**Physical Robot → Edge AI → Physical AI Spider Grid → Intelligence Cabinet / On-Premise AI → Cloud AI → Enterprise & Business Systems**
-
-현재 Hills Robotics 공식 홈페이지에는 이러한 차세대 실외 자율주행 플랫폼 및 일부 관련 기술이 아직 공개되어 있지 않습니다.
-
-관련 시스템에 대한 자세한 내용은 별도로 문의해 주시기 바랍니다.
-
----
-
-## 글로벌 협업
-
-Hills Robotics는 현재 한국뿐만 아니라 여러 글로벌 프로젝트를 진행하고 있습니다.
-
-특히 **글로벌 판매망(Global Sales Network), 유통 채널(Distribution Channel), 시스템 통합(System Integration), 제조 생태계(Manufacturing Ecosystem), AI 인프라, 로보틱스 기술, 연구 역량 또는 전략적 투자 역량**을 통해 상호 보완할 수 있는 글로벌 파트너와의 협력을 적극적으로 모색하고 있습니다.
-
-현재도 여러 기술 및 비즈니스 협력이 진행되고 있습니다. 다만 일부 파트너, 프로젝트, 시스템 아키텍처 및 상업 프로그램은 기밀유지 및 비즈니스 계약에 따라 공개할 수 없습니다.
-
-Physical AI 생태계는 한 회사만으로 구축할 수 없다고 생각합니다.
-
-로봇 기업, AI 연구자, 반도체 및 컴퓨팅 기업, 센서 제조사, 소프트웨어 개발자, 대학, 시스템 통합 기업, 산업 고객, 투자자 및 글로벌 유통 파트너가 연결되는 국제적인 네트워크가 필요합니다.
-
-우리는 이제 본격적으로 **Physical AI의 새로운 영역을 개척하기 시작했으며**, 이 생태계를 함께 만들어 갈 세계 각국의 기업과 전문가들의 연결을 환영합니다.
-
----
-
-## 연구·기여·후원
-
-Statera Working Group의 저장소들은 Physical AI에 관한 기술적 논의를 확장하고 지식을 축적하는 것을 목적으로 합니다.
-
-관련 분야의 연구자, 엔지니어, 개발자, 기업, 대학 및 독립 기여자의 참여와 교류를 환영합니다.
-
-Physical AI 및 자율주행 로보틱스 공동개발, 연구 협력, 글로벌 사업 협력, 기술 및 플랫폼 통합, GitHub 기술자료 기여 또는 본 GitHub 지식 프로젝트에 대한 후원 및 Donation에 관심이 있다면 연락해 주시기 바랍니다.
-
----
-
-## Contact
-
-**Richard Minsoo Go**  
-Head of AI, Hills Robotics  
-Statera Working Group
-
-**개인 / 연구 연락처:**  
-gominsoo888@gmail.com
-
-**Hills Robotics / 비즈니스 연락처:**  
-minsoo.go@hillslogis.com
-
-**Hills Robotics:**  
-https://hillslogis.com/
-
-현재 회사 홈페이지에 공개되지 않은 **차세대 실외 자율주행 로봇 플랫폼, Physical AI Spider Grid, Intelligence Cabinet, Edge AI 및 On-Premise AI 아키텍처**와 관련한 문의는 별도로 연락해 주시기 바랍니다.
-
----
-
-**Physical AI Spider Grid (PASG)**  
+**Physical AI Spider Grid (PAI-SG)**  
 *Connecting Physical Intelligence — From Edge to Collective Intelligence — For a Smarter Real World*
 
 **Many Robots · One Intelligence · A Smarter Tomorrow**
